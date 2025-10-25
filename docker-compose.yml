@@ -1,0 +1,33 @@
+services: 
+  backend:
+      build: 
+        context: .
+        dockerfile: Dockerfile
+      container_name: unifaq-cont
+      ports:
+        - $NODE_LOCAL_PORT:$NODE_DOCKER_PORT
+      env_file: ./.env
+      environment:
+        - DATABASE_URL=postgres://$DB_USER:$DB_PASSWORD@db:$DB_PORT/$DB_NAME
+      volumes:
+        # Mount the unifaq source code to path /src in the container
+        - ./unifaq-backend:/src
+        # Override node_modules to prevent issues with different OS
+        - /src/node_modules
+      depends_on: 
+          - db
+
+  db:
+    image: postgres
+    env_file: ./.env
+    environment:
+      - POSTGRES_USER=$DB_USER
+      - POSTGRES_PASSWORD=$DB_PASSWORD
+      - POSTGRES_DB=$DB_NAME
+    ports:
+      - $POSTGRESDB_LOCAL_PORT:$POSTGRESDB_DOCKER_PORT
+    volumes:
+      - db:/var/lib/postgres
+
+volumes:
+  db:
